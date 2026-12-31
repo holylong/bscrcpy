@@ -20,7 +20,10 @@ var assets embed.FS
 //go:embed packaging/icon.png
 var icon []byte
 
+const appTitle = "Bscrcpy · 安卓投屏"
+
 func main() {
+	prepareDesktop()
 	exe, err := os.Executable()
 	if err != nil {
 		log.Fatal(err)
@@ -32,7 +35,7 @@ func main() {
 	messages.UpdateRequired = "需要更新 Microsoft Edge WebView2 才能显示投屏面板。是否联网更新？"
 	messages.FailedToInstall = "安装失败，请从微软官网下载 WebView2 运行时后重试。"
 	err = wails.Run(&options.App{
-		Title: "Bscrcpy · 安卓投屏", Width: 1024, Height: 750,
+		Title: appTitle, Width: 1024, Height: 750,
 		MinWidth: 740, MinHeight: 560,
 		BackgroundColour: options.NewRGB(246, 248, 252),
 		AssetServer:      &assetserver.Options{Assets: assets},

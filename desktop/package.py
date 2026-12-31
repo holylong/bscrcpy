@@ -16,7 +16,7 @@ ROOT = HERE.parent
 WORK = ROOT / 'build-desktop'
 DIST = ROOT / 'dist'
 RES = HERE / 'packaging'
-VERSION = '5.2.0'
+VERSION = '5.2.1'
 # From doc/linux.md and doc/windows.md. Never extract an unverified download.
 RELEASES = {
     'linux': ('scrcpy-linux-x86_64-v5.2.tar.gz',

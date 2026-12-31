@@ -1,13 +1,13 @@
 name: Bscrcpy desktop release
 on:
   push:
-    tags: ['v5.2.0']
+    tags: ['v5.2.1']
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   release:
-    if: github.repository == 'holylong/bscrcpy' && github.ref == 'refs/tags/v5.2.0'
+    if: github.repository == 'holylong/bscrcpy' && github.ref == 'refs/tags/v5.2.1'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -24,4 +24,16 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title 'Bscrcpy 5.2.0 · 安卓投屏' --notes '中文桌面版，支持 USB 和无线连接、画质设置、键鼠控制及深浅主题。Windows 10/11 x64 请下载 Setup.exe（未签名，需要 WebView2）；Ubuntu/Debian amd64 请下载 .deb。内含 scrcpy 5.2 和 ADB。附 SHA-256 校验文件。' dist/*
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title 'Bscrcpy 5.2.1 · 内嵌投屏与独立窗口' --notes-file - dist/* <<'NOTES'
+          ## 本次更新
+          - 默认在主窗口内投屏，画面随窗口大小和手机横竖屏自动调整。
+          - 拖动顶部把手或点击「独立窗口」即可分离画面。点击「收回主窗口」可重新嵌入，无需重连手机。
+          - 可在「投屏选项」中设置下次启动模式。临时切换不改变偏好，独立窗口保留置顶设置。
+
+          ## 安装与升级
+          升级前请先停止投屏并退出 Bscrcpy。安装包内含 scrcpy 5.2 和 ADB，附 SHA-256 校验文件。
+
+          - **Windows 10/11 x64**：下载 `Bscrcpy-5.2.1-win64-Setup.exe`（未签名，需要 WebView2）。
+          - **Ubuntu 24.04 / Debian 12 及以上 amd64**：下载 `bscrcpy_5.2.1_amd64.deb`。内嵌投屏需要 X11 或 XWayland；纯 Wayland 下请使用独立窗口。
+          NOTES

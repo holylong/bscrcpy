@@ -86,7 +86,11 @@ h1, #devices { font-size: clamp(23px,2.7vw,30px); font-weight: 700; color: var(-
 .panel { display: grid; grid-template-rows: auto repeat(4, 1fr); padding: 0 var(--padding) clamp(12px,2vh,20px); background: var(--panel); min-width: 0; }
 h2 { gap: 10px; font-size: 18px; color: var(--ink); font-weight: 650; }
 h2 svg { color: var(--blue); width: 22px; height: 22px; stroke-width: 2; }
-.panel h2 { padding-block: clamp(14px,2.43vh,23px); margin-bottom: clamp(4px,1vh,11px); border-bottom: 1px solid var(--line); }
+.panel > h2, .options-head { padding-block: clamp(14px,2.43vh,23px); margin-bottom: clamp(4px,1vh,11px); border-bottom: 1px solid var(--line); }
+.options-head, .modes { display: flex; align-items: center; justify-content: space-between; }
+.modes { padding: 3px; margin-block: -4px; gap: 2px; border-radius: 9px; background: var(--soft); }
+.modes button { height: 28px; padding: 0 12px; font-size: 13px; border-radius: 7px; }
+.modes [aria-pressed="true"] { background: var(--panel); color: var(--blue); box-shadow: 0 1px 4px #152c5a16; font-weight: 600; }
 .panel label { gap: 11px; font-size: 14px; cursor: pointer; }
 .panel label > svg { color: var(--icon); width: 18px; height: 18px; }
 .panel label:has(input:disabled) { color: var(--muted); cursor: default; }
@@ -112,6 +116,19 @@ footer > .bar { height: clamp(68px,11vh,90px); }
 #launch.running { background: #d93c55; box-shadow: none; }
 #launch svg { width: 20px; height: 20px; }
 #reset { margin-right: 6px; }
+#toggleWindow { color: var(--blue); background: var(--hover); padding-inline: 14px; height: 40px; }
+#gripHandle { color: var(--text); background: var(--soft); cursor: grab; touch-action: none; font-size: 13px; gap: 5px; padding: 0 15px 0 10px; }
+#gripHandle svg { color: var(--icon); }
+#gripHandle.dragging { color: white; background: #3965ed; cursor: grabbing; }
+#gripHandle.dragging svg { color: inherit; }
+#screen { display: grid; flex: 1; place-items: center; background: #101624; color: #b6c6e7; }
+body.embedded { height: 100vh; overflow: hidden; }
+.embedded .wrap { max-width: none; }
+.embedded header .bar { height: 56px; }
+.embedded footer .bar.wrap { height: 66px; }
+.embedded #status { max-width: 24vw; }
+.embedded #status span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.embedded #toast { bottom: 9px; }
 #toast { position: fixed; left: 50%; bottom: 95px; transform: translateX(-50%); border-radius: 10px; padding: 12px 22px; color: white; background: #263351; box-shadow: 0 6px 26px #111f4240; max-width: 85%; }
 dialog { width: min(480px,90vw); max-height: 87vh; overflow: auto; color: var(--text); background: var(--panel); border-radius: 17px; border: 1px solid var(--line); padding: 26px 30px 28px; box-shadow: 0 14px 56px #0a183638; }
 dialog::backdrop { background: #10204261; }
@@ -140,13 +157,14 @@ pre { margin: 16px 0 0; padding: 18px; border-radius: 10px; height: 42vh; overfl
   .connection { width: 57%; }
   #subtitle { font-size: 13px; }
   .panel label { gap: 8px; }
+  .modes button { padding-inline: 8px; }
   .panel small { font-size: 11px; }
 }
 @media (max-height: 665px) {
   :root { --gap: 12px; }
   main.wrap { grid-template-rows: 150px minmax(232px,1fr); padding-block: 12px; }
   h1,#devices { font-size: 23px; }
-  .panel h2 { padding-block: 10px; }
+  .panel > h2, .options-head { padding-block: 10px; }
   #subtitle { margin: 3px 0 13px; }
   .secondary { height: 35px; }
   .primary { height: 42px; }

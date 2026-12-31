@@ -27,16 +27,20 @@
     <symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
     <symbol id="pin" viewBox="0 0 24 24"><path d="m15 3 6 6-2 1-5 5v4l-9-9h4l5-5zM10 14l-7 7"/></symbol>
     <symbol id="phone" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M11 18.5h2"/></symbol>
-    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6m-6 0a9 9 0 1 1 2 8"/></symbol>
+    <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 4v6h6m-6 0a9 9 0 1 1 2 8"/></symbol>
     <symbol id="logs" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 5.5q0-3 2.8-1.5l11 6.5q2.5 1.5 0 3L8.8 20Q6 21.5 6 18.5Z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="popout" viewBox="0 0 24 24"><path d="M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M12 12l9-9m-6 0h6v6"/></symbol>
+    <symbol id="dock" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M16 8l-8 8m0-6v6h6"/></symbol>
+    <symbol id="grip" viewBox="0 0 24 24"><path d="M8 5h.1m7.9 0h.1M8 12h.1m7.9 0h.1M8 19h.1m7.9 0h.1" stroke-width="3.5"/></symbol>
   </svg>
   <header>
     <div class="bar wrap">
-      <div class="brand"><img src="logo.svg" width="36" height="36" alt="">Bscrcpy<span>v5.2</span></div>
+      <div class="brand"><img src="logo.svg" width="36" height="36" alt="">Bscrcpy<span>v5.2.1</span></div>
+      <button id="gripHandle" title="按住拖到桌面，或点击分离投屏" hidden><svg><use href="#grip"/></svg><span>拖出为独立窗口</span></button>
       <nav>
         <button data-dialog="shortcuts"><svg><use href="#keyboard"/></svg>快捷键</button>
         <button data-dialog="guide"><svg><use href="#help"/></svg>使用帮助</button>
@@ -45,7 +49,8 @@
       </nav>
     </div>
   </header>
-  <main class="wrap">
+  <section id="screen" aria-label="内嵌投屏" hidden><span id="loading" role="status">正在接入投屏画面…</span></section>
+  <main id="dashboard" class="wrap">
     <section class="hero" aria-label="设备连接">
       <img class="art" src="devices.svg" alt="">
       <div class="connection">
@@ -85,10 +90,16 @@
         </label>
       </section>
       <section class="panel" aria-labelledby="options-title">
-        <h2 id="options-title"><svg><use href="#sliders"/></svg>投屏选项</h2>
+        <div class="options-head">
+          <h2 id="options-title"><svg><use href="#sliders"/></svg>投屏选项</h2>
+          <div class="modes" role="group" aria-label="启动时的投屏方式">
+            <button type="button" id="inside" aria-pressed="true" title="在主窗口内显示投屏">内嵌</button>
+            <button type="button" id="outside" aria-pressed="false" title="使用独立投屏窗口">独立窗口</button>
+          </div>
+        </div>
         <label><svg><use href="#speaker"/></svg>同步音频<small>Android 11+</small><input type="checkbox" name="audio" role="switch" checked></label>
         <label title="使用电脑键盘和鼠标控制手机"><svg><use href="#mouse"/></svg>键鼠控制<input type="checkbox" name="control" role="switch" checked></label>
-        <label><svg><use href="#pin"/></svg>窗口置顶<input type="checkbox" name="top" role="switch"></label>
+        <label><svg><use href="#pin"/></svg>独立窗口置顶<input type="checkbox" name="top" role="switch"></label>
         <label title="保持投屏画面，关闭手机屏幕。需要开启键鼠控制。"><svg><use href="#phone"/></svg>投屏时手机息屏<small id="needsControl" hidden>需开启键鼠控制</small><input type="checkbox" name="screenOff" role="switch"></label>
       </section>
     </form>
@@ -96,7 +107,11 @@
   <footer>
     <div class="bar wrap">
       <div class="bar status"><span id="status" role="status">未连接</span><i class="divider"></i><button data-dialog="logsDialog"><svg><use href="#logs"/></svg>运行日志</button></div>
-      <div class="actions"><button id="reset"><svg><use href="#reset"/></svg>恢复默认</button><button class="primary" id="launch"><svg><use href="#play"/></svg><span>开始投屏</span></button></div>
+      <div class="actions">
+        <button id="reset"><svg><use href="#reset-icon"/></svg>恢复默认</button>
+        <button id="toggleWindow" hidden><svg><use href="#popout"/></svg><span>独立窗口</span></button>
+        <button class="primary" id="launch"><svg><use href="#play"/></svg><span>开始投屏</span></button>
+      </div>
     </div>
   </footer>
   <div id="toast" role="alert" hidden></div>
@@ -117,6 +132,8 @@
     <ol><li>在手机设置中找到「关于手机」，连续点击版本号 7 次，启用开发者选项。</li><li>打开「开发者选项 → USB 调试」，使用支持数据传输的 USB 线连接电脑。</li><li>解锁手机，确认授权给这台电脑。选择设备后点击「开始投屏」。</li></ol>
     <h3>无线连接</h3>
     <p>让手机和电脑接入同一可信 Wi-Fi。Android 11 及以上可在开发者选项开启「无线调试」，首次使用先用配对码配对，再用无线调试主页上的地址连接。两个端口不同。</p>
+    <h3>切换投屏窗口</h3>
+    <p>默认在主窗口内投屏。按住画面上方的把手拖到桌面，或点击「独立窗口」分离画面；在主界面点击「收回主窗口」即可嵌回。切换无需重新连接设备。</p>
     <h3>仍无法识别设备？</h3>
     <p>尝试更换数据线。Windows 请检查手机的 ADB 驱动，Linux 请检查 USB 访问权限和 udev 规则。可在「运行日志」中查看错误。</p>
     <p class="about">Bscrcpy · 基于 Genymobile scrcpy 5.2 的非官方桌面界面</p>
@@ -125,7 +142,7 @@
     <h2 id="shortcut-title">投屏快捷键</h2>
     <p>在投屏窗口中使用左侧 Alt 键。</p>
     <dl>
-      <dt>切换全屏</dt><dd>Alt + F</dd><dt>返回桌面</dt><dd>Alt + H</dd><dt>返回上一级</dt><dd>Alt + B</dd><dt>最近任务</dt><dd>Alt + S</dd><dt>旋转手机屏幕</dt><dd>Alt + R</dd><dt>手机息屏 / 亮屏</dt><dd>Alt + O / Alt + Shift + O</dd><dt>结束投屏</dt><dd>Alt + Q</dd>
+      <dt>切换全屏（独立窗口）</dt><dd>Alt + F</dd><dt>返回桌面</dt><dd>Alt + H</dd><dt>返回上一级</dt><dd>Alt + B</dd><dt>最近任务</dt><dd>Alt + S</dd><dt>旋转手机屏幕</dt><dd>Alt + R</dd><dt>手机息屏 / 亮屏</dt><dd>Alt + O / Alt + Shift + O</dd><dt>结束投屏</dt><dd>Alt + Q</dd>
     </dl>
   </dialog>
   <dialog id="logsDialog" aria-labelledby="log-title">

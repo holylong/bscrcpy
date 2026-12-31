@@ -29,6 +29,11 @@ var closeWindow = windows.NewCallback(func(hwnd, target uintptr) uintptr {
 	return 1
 })
 
-func requestClose(p *os.Process) {
+func (w *mirrorWindow) requestClose(p *os.Process) {
+	// EnumWindows only sees top-level windows, not an embedded SDL child.
+	if w.child != 0 && ownedBy(w.child, p.Pid) {
+		postMessage.Call(w.child, 0x0010 /* WM_CLOSE */, 0, 0)
+		return
+	}
 	user32.NewProc("EnumWindows").Call(closeWindow, uintptr(p.Pid))
 }

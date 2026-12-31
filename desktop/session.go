@@ -76,6 +76,7 @@ type Controller struct {
 	log      logTail
 	mu       sync.Mutex
 	cmd      *exec.Cmd
+	window   mirrorWindow
 	done     chan struct{}
 	stopping bool
 	closed   bool
@@ -105,6 +106,9 @@ func (c *Controller) Start(serial string, settings Settings) error {
 	if c.closed || c.cmd != nil {
 		return errors.New("请先结束当前投屏")
 	}
+	// Let SDL letterbox the video. Keep normal window decorations at launch
+	// so a failed embed still leaves a usable standalone window.
+	args = append(args, "--window-title="+mirrorTitle, "--no-window-aspect-ratio-lock", "--background-color=101624")
 	cmd := exec.Command(filepath.Join(c.dir, "scrcpy"+suffix), args...)
 	cmd.Dir = c.dir
 	cmd.Env = append(cmd.Environ(), "ADB="+filepath.Join(c.dir, "adb"+suffix),
@@ -112,12 +116,14 @@ func (c *Controller) Start(serial string, settings Settings) error {
 	cmd.Stdout, cmd.Stderr = &c.log, &c.log
 	cmd.WaitDelay = time.Second
 	configure(cmd)
+	configureMirror(cmd)
 	c.log.add("启动 scrcpy · " + strings.Join(args, " "))
 	if err := cmd.Start(); err != nil {
 		c.log.add(err.Error())
 		return errors.New("无法启动 scrcpy，请查看运行日志")
 	}
 	c.cmd, c.done = cmd, make(chan struct{})
+	c.window = mirrorWindow{pid: cmd.Process.Pid}
 	c.failure, c.stopping = "", false
 	go func() {
 		err := cmd.Wait()
@@ -132,6 +138,7 @@ func (c *Controller) Start(serial string, settings Settings) error {
 		} else {
 			c.log.add("投屏已结束")
 		}
+		c.window.release()
 		c.cmd = nil
 		close(c.done)
 	}()
@@ -155,8 +162,8 @@ func (c *Controller) Stop() {
 		return
 	}
 	c.stopping = true
+	c.window.requestClose(cmd.Process)
 	c.mu.Unlock()
-	requestClose(cmd.Process)
 	select {
 	case <-done:
 	case <-time.After(2500 * time.Millisecond):

@@ -5,9 +5,11 @@
  * @typedef {{
  *   Devices(): Promise<Device[]>, Start(serial: string, settings: ReturnType<typeof options>): Promise<void>,
  *   Stop(): Promise<void>, Running(): Promise<boolean>, Log(): Promise<string>,
+ *   Embed(area: {x:number, y:number, width:number, height:number, hidden:boolean}): Promise<boolean>,
+ *   Detach(drop: boolean): Promise<void>,
  *   Connect(endpoint: string): Promise<void>, Pair(endpoint: string, code: string): Promise<void>
  * }} Controller
- * @typedef {Record<'scan' | 'wireless' | 'theme' | 'reset' | 'launch', HTMLButtonElement> & {
+ * @typedef {Record<'scan' | 'wireless' | 'theme' | 'reset' | 'launch' | 'inside' | 'outside' | 'gripHandle' | 'toggleWindow', HTMLButtonElement> & {
  *   settings: HTMLFormElement, networkForm: HTMLFormElement, devices: HTMLSelectElement,
  *   closeButton: HTMLTemplateElement, guide: HTMLDialogElement, logsDialog: HTMLDialogElement,
  *   network: HTMLDialogElement
@@ -31,7 +33,12 @@ let scanError = '';
 let pendingScan;
 let running = false;
 let busy = false;
+let separating = false;
 let toastTimer;
+let standalone = false;
+let dock = null;
+const grip = $('gripHandle');
+const toggleWindow = $('toggleWindow');
 
 function notice(message) {
     clearTimeout(toastTimer);
@@ -65,7 +72,19 @@ function updateControls() {
     }
     $('needsControl').hidden = fields.control.checked;
     $('reset').disabled = picker.disabled = $('scan').disabled = $('wireless').disabled = lock;
-    launch.disabled = busy;
+    $('inside').disabled = $('outside').disabled = lock;
+    $('inside').setAttribute('aria-pressed', String(!standalone));
+    $('outside').setAttribute('aria-pressed', String(standalone));
+    $('reset').hidden = running;
+    toggleWindow.hidden = !running;
+    grip.disabled = toggleWindow.disabled = busy || separating || (!!dock && !dock.ready);
+    grip.hidden = $('screen').hidden = !dock;
+    $('dashboard').hidden = !!dock;
+    document.body.classList.toggle('embedded', !!dock);
+    $('loading').hidden = !!dock?.ready;
+    toggleWindow.querySelector('span').textContent = dock ? '独立窗口' : '收回主窗口';
+    toggleWindow.querySelector('use').setAttribute('href', dock ? '#popout' : '#dock');
+    launch.disabled = busy || separating;
     launch.classList.toggle('running', running);
     launch.querySelector('use').setAttribute('href', running ? '#stop' : '#play');
     launch.querySelector('span').textContent = running ? (busy ? '正在停止…' : '停止投屏') : (busy ? '正在启动…' : '开始投屏');
@@ -75,7 +94,7 @@ function updateControls() {
 function save() {
     updateControls();
     try {
-        localStorage.setItem('bscrcpy', JSON.stringify({ ...options(), dark: document.documentElement.classList.contains('dark') }));
+        localStorage.setItem('bscrcpy', JSON.stringify({ ...options(), standalone, dark: document.documentElement.classList.contains('dark') }));
     } catch {
         notice('当前环境无法保存偏好设置');
     }
@@ -84,6 +103,7 @@ function save() {
 function restore() {
     try {
         const values = JSON.parse(localStorage.getItem('bscrcpy') || '{}');
+        standalone = values.standalone === true;
         applyTheme(values.dark === true);
         for (const input of controls) {
             const value = values[input.name];
@@ -100,7 +120,10 @@ $('theme').onclick = () => {
     applyTheme(!document.documentElement.classList.contains('dark'));
     save();
 };
+$('inside').onclick = () => { standalone = false; save(); };
+$('outside').onclick = () => { standalone = true; save(); };
 $('reset').onclick = () => {
+    standalone = false;
     settings.reset();
     save();
     notice('已恢复默认投屏设置');
@@ -137,7 +160,10 @@ function showDevice() {
         message = '设备处于离线或非正常启动状态，请重新连接';
     }
     $('subtitle').textContent = message;
-    $('status').textContent = status;
+    if (dock) status += ` · ${device?.model || device?.serial || ''}`;
+    const text = document.createElement('span');
+    text.textContent = status;
+    $('status').replaceChildren(text);
     $('status').dataset.state = device?.state === 'device' ? 'ok' : (device || scanError ? 'warn' : '');
 }
 
@@ -184,6 +210,7 @@ launch.onclick = async () => {
     try {
         if (running) {
             await api.Stop();
+            dock = null;
             running = false;
             await scan();
         } else {
@@ -198,6 +225,7 @@ launch.onclick = async () => {
             if (selected().state !== 'device') return notice($('subtitle').textContent);
             await api.Start(selected().serial, options());
             running = true;
+            if (!standalone) beginDock();
         }
     } catch (error) {
         notice(String(error));
@@ -207,6 +235,101 @@ launch.onclick = async () => {
         updateControls();
     }
 };
+
+function beginDock() {
+    dock = { deadline: Date.now() + 15000, ready: false, syncing: null, pending: false, retry: 0 };
+    updateControls();
+    requestAnimationFrame(syncViewport);
+}
+
+// Coalesce layout changes while the previous native call is in flight. A
+// stopped session's delayed callbacks must not change the next session.
+async function syncViewport() {
+    const current = dock;
+    if (!current || busy || separating) return;
+    clearTimeout(current.retry);
+    if (current.syncing) {
+        current.pending = true;
+        return;
+    }
+    const rect = $('screen').getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const pixels = value => Math.round(value * window.devicePixelRatio);
+    try {
+        current.syncing = api.Embed({
+            x: pixels(rect.left), y: pixels(rect.top), width: pixels(rect.right) - pixels(rect.left),
+            height: pixels(rect.bottom) - pixels(rect.top), hidden: !!document.querySelector('dialog[open]'),
+        });
+        const ready = await current.syncing;
+        if (dock !== current || busy) return;
+        if (!ready && Date.now() > current.deadline) throw '未找到可内嵌的投屏画面，请查看独立窗口或运行日志';
+        if (ready && !current.ready) {
+            current.ready = true;
+            updateControls();
+        }
+    } catch (error) {
+        if (dock !== current || busy) return;
+        dock = null;
+        updateControls();
+        notice(String(error));
+    } finally {
+        current.syncing = null;
+        if (dock === current && !busy && !separating) {
+            if (current.pending) {
+                current.pending = false;
+                requestAnimationFrame(syncViewport);
+            } else if (!current.ready) {
+                current.retry = setTimeout(() => { if (dock === current && !current.ready) syncViewport(); }, 100);
+            }
+        }
+    }
+}
+
+async function separate(drop) {
+    if (!dock?.ready || busy || separating) return;
+    separating = true;
+    updateControls();
+    try {
+        // Finish any pending resize first, so it cannot reattach after a drop.
+        if (dock.syncing) await dock.syncing;
+        if (dock) await api.Detach(drop);
+        dock = null;
+    } catch (error) {
+        if (dock) notice(String(error));
+    } finally {
+        separating = false;
+        updateControls();
+    }
+}
+
+toggleWindow.onclick = () => dock ? separate(false) : beginDock();
+new ResizeObserver(syncViewport).observe($('screen'));
+window.addEventListener('resize', syncViewport);
+
+// Capture only the handle: drags on the actual screen belong to the phone.
+let dragStart;
+function cancelDrag() {
+    dragStart = null;
+    grip.classList.remove('dragging');
+    grip.querySelector('span').textContent = '拖出为独立窗口';
+}
+grip.onpointerdown = e => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    grip.setPointerCapture(e.pointerId);
+    dragStart = { x: e.clientX, y: e.clientY };
+};
+grip.onpointermove = e => {
+    if (dragStart && Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) >= 6) {
+        grip.classList.add('dragging');
+        grip.querySelector('span').textContent = '松开以分离窗口';
+    }
+};
+grip.onpointerup = () => {
+    if (grip.classList.contains('dragging')) separate(true);
+    cancelDrag();
+};
+grip.onlostpointercapture = grip.onpointercancel = cancelDrag;
+grip.onclick = () => separate(false);
 
 // Poll only the active child during a session; do not keep spawning adb then.
 async function poll() {
@@ -219,7 +342,11 @@ async function poll() {
         }
         if (!busy && !active) {
             running = false;
+            dock = null;
             updateControls();
+        } else if (active && dock?.ready) {
+            // SDL may resize its own window when the phone rotates.
+            syncViewport();
         }
     }
     if (!busy && !running && !network.open) await scan();
@@ -294,6 +421,7 @@ async function showLogs() {
 for (const dialog of document.querySelectorAll('dialog')) {
     const close = /** @type {HTMLButtonElement} */ ($('closeButton').content.firstElementChild.cloneNode(true));
     close.onclick = () => dialog.close();
+    dialog.addEventListener('close', syncViewport);
     dialog.append(close);
 }
 for (const button of document.querySelectorAll('[data-dialog]')) {
@@ -301,6 +429,7 @@ for (const button of document.querySelectorAll('[data-dialog]')) {
     button.onclick = () => {
         const dialog = /** @type {HTMLDialogElement} */ ($(button.dataset.dialog));
         dialog.showModal();
+        syncViewport();
         if (dialog === network) networkMode(false);
         if (dialog === $('logsDialog')) showLogs();
     };

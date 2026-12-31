@@ -1,7 +1,8 @@
 # Bscrcpy · 安卓投屏桌面版
 
-这是基于 scrcpy 5.2 的非官方中文桌面版，支持 Linux 和 Windows x64。
-[安装、连接手机与打包说明](desktop/README.md) · [桌面版源码](desktop/)
+这是基于 scrcpy 5.2 的非官方中文桌面版，支持 Linux 和 Windows x64。投屏默认嵌入主窗口，也可拖出为独立窗口，随时收回，无需重连手机。
+
+[下载最新版](https://github.com/holylong/bscrcpy/releases/latest) · [安装、连接手机与打包说明](desktop/README.md) · [桌面版源码](desktop/)
 
 下方保留上游 scrcpy 命令行程序的说明和官方来源提示。
 

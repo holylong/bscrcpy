@@ -9,6 +9,6 @@ const suffix = ""
 
 func configure(*exec.Cmd) {}
 
-func requestClose(p *os.Process) {
+func (w *mirrorWindow) requestClose(p *os.Process) {
 	_ = p.Signal(os.Interrupt)
 }

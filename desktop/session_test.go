@@ -39,6 +39,20 @@ func TestWirelessInput(t *testing.T) {
 	}
 }
 
+func TestViewport(t *testing.T) {
+	if !(Viewport{Y: 114, Width: 2048, Height: 1252, Hidden: true}).valid() {
+		t.Fatal("rejected scaled viewport behind a dialog")
+	}
+	for _, area := range []Viewport{
+		{}, {X: -1, Width: 640, Height: 480}, {Y: -1, Width: 640, Height: 480},
+		{Width: 640, Height: 0}, {Width: 32768, Height: 1}, {Y: 1, Width: 1, Height: 32767},
+	} {
+		if area.valid() {
+			t.Errorf("accepted out-of-bounds viewport: %+v", area)
+		}
+	}
+}
+
 func TestArguments(t *testing.T) {
 	s := Settings{Size: 1920, FPS: 60, Bitrate: 8, Codec: "h264", Top: true}
 	args, err := s.arguments("a b & c")

@@ -49,7 +49,22 @@ func TestSession(t *testing.T) {
 	if c.Start("Pixel 1", s) == nil {
 		t.Fatal("accepted concurrent start")
 	}
+	// A host without X11 must leave the existing standalone session usable.
+	t.Setenv("GDK_BACKEND", "wayland")
+	area := Viewport{Y: 57, Width: 1024, Height: 626}
+	if ok, err := c.Embed(area); ok || err == nil || !strings.Contains(err.Error(), "独立窗口") {
+		t.Fatalf("missing standalone fallback: %v, %v", ok, err)
+	}
+	if err := c.Detach(true); err != nil {
+		t.Fatal(err)
+	}
+	if running, err := c.Running(); !running || err != nil {
+		t.Fatal("failed embed interrupted the mirror")
+	}
 	c.Stop()
+	if ready, err := c.Embed(area); ready || err != nil || c.window.pid != 0 {
+		t.Fatal("stale layout callback after stop")
+	}
 	if running, err := c.Running(); running || err != nil {
 		t.Fatal("failed to stop session")
 	}
