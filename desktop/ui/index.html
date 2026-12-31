@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Bscrcpy · 安卓投屏</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg id="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15.5h8"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6q-1.5.8-1.5 2M12 17h.01"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20.5 5v5h-5M3.5 19v-5h5m12-4A8.8 8.8 0 0 0 4 8m-.5 6A8.8 8.8 0 0 0 20 16"/></symbol>
+    <symbol id="wifi" viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5.5 12a10.5 10.5 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01"/></symbol>
+    <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="3.5" width="20" height="13.5" rx="2.5"/><path d="M12 17v4m-4 0h8"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+    <symbol id="size" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><rect x="8" y="9" width="8" height="6" rx=".5"/></symbol>
+    <symbol id="fps" viewBox="0 0 24 24"><path d="M3.7 18a9.5 9.5 0 1 1 16.6 0H3.7ZM12 14l4-5M5 12h1m6-6v1m6 5h1"/></symbol>
+    <symbol id="speed" viewBox="0 0 24 24"><path d="M4 20v-4m5 4v-8m6 8V8m5 12V4" stroke-width="2.6"/></symbol>
+    <symbol id="codec" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 5V2m6 3V2M9 22v-3m6 3v-3M2 9h3m-3 6h3m14-6h3m-3 6h3M10 10h4v4h-4z"/></symbol>
+    <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="m15 3 6 6-2 1-5 5v4l-9-9h4l5-5zM10 14l-7 7"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6m-6 0a9 9 0 1 1 2 8"/></symbol>
+    <symbol id="logs" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 5.5q0-3 2.8-1.5l11 6.5q2.5 1.5 0 3L8.8 20Q6 21.5 6 18.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header>
+    <div class="bar wrap">
+      <div class="brand"><img src="logo.svg" width="36" height="36" alt="">Bscrcpy<span>v5.2</span></div>
+      <nav>
+        <button data-dialog="shortcuts"><svg><use href="#keyboard"/></svg>快捷键</button>
+        <button data-dialog="guide"><svg><use href="#help"/></svg>使用帮助</button>
+        <i class="divider"></i>
+        <button id="theme" aria-label="切换深色模式" title="切换深色模式"><svg><use href="#moon"/></svg></button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-label="设备连接">
+      <img class="art" src="devices.svg" alt="">
+      <div class="connection">
+        <h1 id="heading">等待设备连接</h1>
+        <div id="picker" hidden>
+          <select id="devices" aria-label="选择投屏设备"></select><svg><use href="#down"/></svg>
+        </div>
+        <p id="subtitle">请开启手机的 USB 调试，并使用数据线连接电脑</p>
+        <div class="actions">
+          <button id="wireless" class="secondary" data-dialog="network"><svg><use href="#wifi"/></svg>无线连接</button>
+          <button id="scan" class="secondary"><svg><use href="#refresh"/></svg>刷新设备</button>
+        </div>
+      </div>
+    </section>
+    <form id="settings">
+      <section class="panel" aria-labelledby="video-title">
+        <h2 id="video-title"><svg><use href="#monitor"/></svg>画面设置</h2>
+        <label title="限制视频长边的像素数，保持原画面比例"><svg><use href="#size"/></svg>分辨率上限
+          <span class="dropdown"><select id="resolution" name="size">
+            <option value="0">原始分辨率</option><option value="2560">2560 px</option><option value="1920" selected>1920 px</option><option value="1600">1600 px</option><option value="1280">1280 px</option><option value="1024">1024 px</option>
+          </select><svg><use href="#down"/></svg></span>
+        </label>
+        <label><svg><use href="#fps"/></svg>最大帧率
+          <span class="dropdown"><select name="fps">
+            <option value="0">不限制</option><option value="120">120 FPS</option><option value="90">90 FPS</option><option value="60" selected>60 FPS</option><option value="30">30 FPS</option><option value="24">24 FPS</option>
+          </select><svg><use href="#down"/></svg></span>
+        </label>
+        <label><svg><use href="#speed"/></svg>视频码率
+          <span class="dropdown"><select name="bitrate">
+            <option value="32">32 Mbps</option><option value="24">24 Mbps</option><option value="16">16 Mbps</option><option value="12">12 Mbps</option><option value="8" selected>8 Mbps</option><option value="4">4 Mbps</option><option value="2">2 Mbps</option>
+          </select><svg><use href="#down"/></svg></span>
+        </label>
+        <label title="如设备不支持 H.265 或 AV1，请使用 H.264"><svg><use href="#codec"/></svg>编码格式
+          <span class="dropdown"><select name="codec">
+            <option value="h264">H.264</option><option value="h265">H.265</option><option value="av1">AV1</option>
+          </select><svg><use href="#down"/></svg></span>
+        </label>
+      </section>
+      <section class="panel" aria-labelledby="options-title">
+        <h2 id="options-title"><svg><use href="#sliders"/></svg>投屏选项</h2>
+        <label><svg><use href="#speaker"/></svg>同步音频<small>Android 11+</small><input type="checkbox" name="audio" role="switch" checked></label>
+        <label title="使用电脑键盘和鼠标控制手机"><svg><use href="#mouse"/></svg>键鼠控制<input type="checkbox" name="control" role="switch" checked></label>
+        <label><svg><use href="#pin"/></svg>窗口置顶<input type="checkbox" name="top" role="switch"></label>
+        <label title="保持投屏画面，关闭手机屏幕。需要开启键鼠控制。"><svg><use href="#phone"/></svg>投屏时手机息屏<small id="needsControl" hidden>需开启键鼠控制</small><input type="checkbox" name="screenOff" role="switch"></label>
+      </section>
+    </form>
+  </main>
+  <footer>
+    <div class="bar wrap">
+      <div class="bar status"><span id="status" role="status">未连接</span><i class="divider"></i><button data-dialog="logsDialog"><svg><use href="#logs"/></svg>运行日志</button></div>
+      <div class="actions"><button id="reset"><svg><use href="#reset"/></svg>恢复默认</button><button class="primary" id="launch"><svg><use href="#play"/></svg><span>开始投屏</span></button></div>
+    </div>
+  </footer>
+  <div id="toast" role="alert" hidden></div>
+  <dialog id="network" aria-labelledby="network-title">
+    <h2 id="network-title">无线连接</h2>
+    <div class="tabs"><button id="connectTab" aria-pressed="true">连接设备</button><button id="pairTab" aria-pressed="false">配对设备</button></div>
+    <form id="networkForm" autocomplete="off">
+      <p id="instructions"></p>
+      <label>IP 地址和端口<input name="address" placeholder="192.168.1.100:5555" maxlength="21" required spellcheck="false"></label>
+      <label id="codeRow" hidden>六位配对码<input name="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required disabled></label>
+      <p id="networkTip" role="status"></p>
+      <button class="primary" type="submit">连接</button>
+    </form>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">连接指南</h2>
+    <h3>USB 连接</h3>
+    <ol><li>在手机设置中找到「关于手机」，连续点击版本号 7 次，启用开发者选项。</li><li>打开「开发者选项 → USB 调试」，使用支持数据传输的 USB 线连接电脑。</li><li>解锁手机，确认授权给这台电脑。选择设备后点击「开始投屏」。</li></ol>
+    <h3>无线连接</h3>
+    <p>让手机和电脑接入同一可信 Wi-Fi。Android 11 及以上可在开发者选项开启「无线调试」，首次使用先用配对码配对，再用无线调试主页上的地址连接。两个端口不同。</p>
+    <h3>仍无法识别设备？</h3>
+    <p>尝试更换数据线。Windows 请检查手机的 ADB 驱动，Linux 请检查 USB 访问权限和 udev 规则。可在「运行日志」中查看错误。</p>
+    <p class="about">Bscrcpy · 基于 Genymobile scrcpy 5.2 的非官方桌面界面</p>
+  </dialog>
+  <dialog id="shortcuts" aria-labelledby="shortcut-title">
+    <h2 id="shortcut-title">投屏快捷键</h2>
+    <p>在投屏窗口中使用左侧 Alt 键。</p>
+    <dl>
+      <dt>切换全屏</dt><dd>Alt + F</dd><dt>返回桌面</dt><dd>Alt + H</dd><dt>返回上一级</dt><dd>Alt + B</dd><dt>最近任务</dt><dd>Alt + S</dd><dt>旋转手机屏幕</dt><dd>Alt + R</dd><dt>手机息屏 / 亮屏</dt><dd>Alt + O / Alt + Shift + O</dd><dt>结束投屏</dt><dd>Alt + Q</dd>
+    </dl>
+  </dialog>
+  <dialog id="logsDialog" aria-labelledby="log-title">
+    <h2 id="log-title">运行日志</h2>
+    <p>仅保留最近的本次运行记录，分享前请隐藏设备信息。</p>
+    <pre id="logText" tabindex="0"></pre>
+  </dialog>
+  <template id="closeButton"><button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button></template>
+</body>
+</html>

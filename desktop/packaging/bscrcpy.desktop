@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Bscrcpy
+Name[zh_CN]=Bscrcpy 安卓投屏
+Comment=Mirror and control Android devices over USB or Wi-Fi
+Comment[zh_CN]=通过 USB 或无线网络投屏和控制安卓设备
+Exec=/opt/bscrcpy/bscrcpy
+Icon=bscrcpy
+Terminal=false
+Type=Application
+Categories=Utility;
+Keywords=Android;scrcpy;ADB;USB;
+StartupWMClass=bscrcpy

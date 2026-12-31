@@ -1,3 +1,12 @@
+# Bscrcpy · 安卓投屏桌面版
+
+这是基于 scrcpy 5.2 的非官方中文桌面版，支持 Linux 和 Windows x64。
+[安装、连接手机与打包说明](desktop/README.md) · [桌面版源码](desktop/)
+
+下方保留上游 scrcpy 命令行程序的说明和官方来源提示。
+
+---
+
 > [!WARNING]
 > **This GitHub repo (<https://github.com/Genymobile/scrcpy>) is the only official
 source for the project. Do not download releases from random websites, even if

@@ -1,0 +1,13 @@
+Bscrcpy desktop launcher: https://github.com/holylong/bscrcpy
+This is an independent graphical front end, not an official scrcpy distribution.
+
+The unmodified scrcpy 5.2 client, server, ADB and accompanying binaries are
+from https://github.com/Genymobile/scrcpy/releases/tag/v5.2 .
+See engine/LICENSE (Windows: engine/LICENSE.txt) for the scrcpy license.
+Sources and build recipes, including dependencies and versions:
+https://github.com/Genymobile/scrcpy/tree/v5.2/app/deps
+https://github.com/Genymobile/scrcpy/tree/v5.2/release
+
+The launcher uses Wails with the system WebKitGTK (Linux) or Microsoft Edge
+WebView2 (Windows). The latter is subject to Microsoft's runtime terms.
+The following license texts apply to Go and the included Go modules.

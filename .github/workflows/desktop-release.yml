@@ -1,0 +1,27 @@
+name: Bscrcpy desktop release
+on:
+  push:
+    tags: ['v5.2.0']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'holylong/bscrcpy' && github.ref == 'refs/tags/v5.2.0'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.x'
+          cache-dependency-path: desktop/go.sum
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev nsis python3-pil
+          (cd desktop && go test -tags desktop,production,webkit2_41 ./...)
+          /usr/bin/python3 desktop/package.py all
+          (cd dist && sha256sum -c *.sha256)
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title 'Bscrcpy 5.2.0 · 安卓投屏' --notes '中文桌面版，支持 USB 和无线连接、画质设置、键鼠控制及深浅主题。Windows 10/11 x64 请下载 Setup.exe（未签名，需要 WebView2）；Ubuntu/Debian amd64 请下载 .deb。内含 scrcpy 5.2 和 ADB。附 SHA-256 校验文件。' dist/*
